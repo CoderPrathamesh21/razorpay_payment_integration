@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+
+    <title>Razorpay Payment Integration</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: #172033;
+            background: #f4f6fc;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: grid;
+            place-items: center;
+            padding: 32px 16px;
+            background:
+                radial-gradient(circle at 12% 12%, rgba(116, 94, 255, .13), transparent 30%),
+                radial-gradient(circle at 90% 86%, rgba(44, 197, 151, .12), transparent 28%),
+                #f4f6fc;
+        }
+
+        .payment-card {
+            width: min(100%, 620px);
+            padding: clamp(26px, 6vw, 48px);
+            background: rgba(255, 255, 255, .96);
+            border: 1px solid #e8ebf3;
+            border-radius: 24px;
+            box-shadow: 0 24px 70px rgba(34, 48, 84, .12);
+            animation: card-enter .5s ease-out both;
+        }
+
+        .payment-heading {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .payment-badge {
+            width: 52px;
+            height: 52px;
+            margin: 0 auto 18px;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            background: linear-gradient(145deg, #7163ed, #5142d4);
+            border-radius: 16px;
+            box-shadow: 0 9px 20px rgba(81, 66, 212, .24);
+        }
+
+        .payment-badge svg {
+            width: 25px;
+            height: 25px;
+        }
+
+        h1 {
+            margin: 0;
+            color: #182139;
+            font-size: clamp(1.7rem, 5vw, 2.15rem);
+            font-weight: 750;
+            letter-spacing: -.045em;
+        }
+
+        .subtitle {
+            margin: 9px 0 0;
+            color: #788198;
+            font-size: .98rem;
+            line-height: 1.5;
+        }
+
+        .checkout-form {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 15px;
+        }
+
+        .checkout-form td:first-child {
+            width: 34%;
+            padding-right: 16px;
+            color: #3a4358;
+            font-size: .9rem;
+            font-weight: 650;
+            vertical-align: middle;
+        }
+
+        .checkout-form td:last-child {
+            width: 66%;
+        }
+
+        .checkout-form .form-control {
+            min-height: 48px;
+            padding: 11px 14px;
+            color: #202940;
+            background-color: #fbfcff;
+            border: 1px solid #dfe4ef;
+            border-radius: 11px;
+            font-size: .95rem;
+            box-shadow: none;
+            transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+        }
+
+        .checkout-form .form-control:focus {
+            background: #fff;
+            border-color: #7265e9;
+            box-shadow: 0 0 0 4px rgba(114, 101, 233, .12);
+        }
+
+        .checkout-form input::placeholder {
+            color: #a0a7b7;
+        }
+
+        .checkout-form .submit-cell {
+            padding-top: 8px;
+        }
+
+        #payButton {
+            width: 100%;
+            min-height: 52px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: #fff;
+            background: linear-gradient(110deg, #5d50dc, #4939c7);
+            border: 0;
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(73, 57, 199, .2);
+            font-size: 1rem;
+            font-weight: 700;
+            transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+        }
+
+        #payButton:hover {
+            filter: brightness(1.06);
+            box-shadow: 0 13px 24px rgba(73, 57, 199, .28);
+            transform: translateY(-2px);
+        }
+
+        #payButton:focus-visible {
+            outline: 3px solid #aaa2ff;
+            outline-offset: 4px;
+        }
+
+        #payButton:active {
+            transform: translateY(0);
+        }
+
+        .secure-note {
+            margin: 20px 0 0;
+            color: #8b93a5;
+            font-size: .82rem;
+            text-align: center;
+        }
+
+        @keyframes card-enter {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 520px) {
+            body {
+                padding: 20px 12px;
+            }
+
+            .payment-card {
+                padding: 28px 20px;
+                border-radius: 20px;
+            }
+
+            .checkout-form,
+            .checkout-form tbody,
+            .checkout-form tr,
+            .checkout-form td {
+                display: block;
+                width: 100% !important;
+            }
+
+            .checkout-form tr {
+                margin-bottom: 15px;
+            }
+
+            .checkout-form td:first-child {
+                padding: 0 0 7px;
+            }
+
+            .checkout-form td:last-child {
+                padding: 0;
+            }
+
+            .checkout-form .submit-cell {
+                padding-top: 2px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<main class="payment-card">
+    <header class="payment-heading">
+        <div class="payment-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+                <path d="M3.5 9h17M5.5 5.5h13A2.5 2.5 0 0 1 21 8v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17V8a2.5 2.5 0 0 1 2.5-2.5Z"
+                      stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M7 15h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <h1>Complete your payment</h1>
+        <p class="subtitle">Enter your details below to secure your course enrollment.</p>
+    </header>
+
+    <table class="checkout-form">
+        <tr>
+            <td>Enter Name : </td>
+            <td>
+                <input type="text" id="name" name="name" class="form-control" required/>
+            </td>
+        </tr>
+
+        <tr>
+            <td>Enter Email : </td>
+            <td>
+                <input type="text" id="email" name="email" class="form-control" required/>
+            </td>
+        </tr>
+
+        <tr>
+            <td>Enter Phone : </td>
+            <td>
+                <input type="text" id="phone" name="phone" class="form-control" required/>
+            </td>
+        </tr>
+
+        <tr>
+            <td>
+                Select Course :
+            </td>
+            <td>
+                <select id="course" name="course" class="form-control" required>
+                    <option value="--select--">Select Course</option>
+                    <option value="Java">Java</option>
+                    <option value="Python">Python</option>
+                    <option value="C++">C++</option>
+                    <option value="Go">Go</option>
+                    <option value="JavaScript">JavaScript</option>
+                </select>
+            </td>
+        </tr>
+
+        <tr>
+            <td>Enter Amount : </td>
+            <td>
+                <input type="text" id="amount" name="amount" class="form-control" required/>
+            </td>
+        </tr>
+
+        <tr>
+            <td colspan="2">
+                <button class="btn btn-primary" id="payButton" type="button">
+                    <span>Proceed to Pay</span>
+                    <span aria-hidden="true">&rarr;</span>
+                </button>
+            </td>
+        </tr>
+    </table>
+    <p class="secure-note">Secure checkout powered by Razorpay</p>
+</main>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script th:inline="javascript">
+    const razorpayKeyId = /*[[${razorpayKeyId}]]*/ '';
+
+    async function createOrder() {
+        console.log("Creating order...");
+        const response = await fetch('/create-order', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                course: document.getElementById('course').value,
+                amount: document.getElementById('amount').value,
+                currency: 'INR'
+
+            })
+        });
+        const order = await response.json();
+        if (!response.ok) {
+            throw new Error(order.message || order.error || `Order creation failed (${response.status})`);
+        }
+        console.log("Order created:", order);
+        return order;
+    }
+
+    document.getElementById('payButton').onclick = async () => {
+        try {
+            const order = await createOrder();
+
+            var options = {
+                "key": razorpayKeyId,
+                "amount": document.getElementById('amount').value * 100,
+                "currency": "INR",
+                "name": "Prathamesh Merchants",
+                "description": "Course Payment",
+                "order_id": order.razorpayOrderId,
+                "receipt": document.getElementById('email').value,
+                "callback_url": `${window.location.origin}/payment-callback`,
+                "redirect": true,
+                "prefill": {
+                    "name": document.getElementById('name').value,
+                    "email": document.getElementById('email').value,
+                    "contact": document.getElementById('phone').value
+                },
+                "theme": {
+                    "color": "#3399cc"
+                }
+            };
+
+            var rzp1 = new Razorpay(options);
+            rzp1.open();
+        } catch (error) {
+            console.error("Order creation failed:", error);
+        }
+    };
+
+</script>
+
+<!-- Optional JavaScript; choose one of the two! -->
+
+<!-- Option 1: Bootstrap Bundle with Popper -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
+
+<!-- Option 2: Separate Popper and Bootstrap JS -->
+<!--
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js" integrity="sha384-IQsoLXl5PILFhosVNubq5LC7Qb9DXgDA9i+tQ8Zj3iwWAwPtgFTxbJ8NT4GN1R8p" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.min.js" integrity="sha384-cVKIPhGWiC2Al4u+LWgxfKTRIcfu0JTxR+EQDz/bgldoEyl4H0zUF0QKbrJ0EcQF" crossorigin="anonymous"></script>
+-->
+</body>
+</html>
